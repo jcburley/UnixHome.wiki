@@ -8,7 +8,7 @@ Clone/fork UnixHome into one's homedir under a `github/` subdir:
 cd
 mkdir -p github
 cd github
-git clone https://github.com/jcburley/UnixHome.git
+git clone ssh:git@github.com/jcburley/UnixHome.git  # or https://github.com/jcburley/UnixHome.git
 cd UnixHome/.Setup
 ```
 
