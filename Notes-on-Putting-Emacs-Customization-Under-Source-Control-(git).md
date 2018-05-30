@@ -2,7 +2,7 @@
 
 My Emacs setup (for each machine) consists of a git repository cloned into `~/github/UnixHome/` with an `.emacs.d/` directory that has an `init.el` file, a `systems/` directory for per-machine customization and other files, and whatever else is suitable to put under source control.
 
-Meanwhile, `~/.emacs.d/` has either a symlink, or explicit `(load-file ...)`, from `init.el` to `~/github/UnixHome/.emacs.d/init.el`, its own `systems/` directory for scratch, cache, and other temporary files, and the usual stuff that Emacs and its packages puts there (such as `auto-save-list` and `elpa`).
+Meanwhile, `~/.emacs.d/` has either a symlink, or explicit `(load-file ...)`, from `init.el` to `~/github/UnixHome/.emacs.d/init.el`, its own `systems/` directory for scratch, cache, and other temporary files, and the usual stuff that Emacs and its packages put there (such as `auto-save-list` and `elpa`).
 
 # Why
 
