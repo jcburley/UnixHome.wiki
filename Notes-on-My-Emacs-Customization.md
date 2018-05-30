@@ -8,7 +8,7 @@ Meanwhile, `~/.emacs.d/` has either a symlink, or explicit `(load-file ...)`, fr
 
 As I'm currently using four or five "pet" systems regularly, involving three OSes (Windows 7, Mac OS X High Sierra, and Ubuntu 16.04 Linux), and am a longtime user of Emacs, I wanted my Emacs customizations to be under source control so all existing systems, plus any new ones (say, VMs running under Parallels on my MacBook Pro), could quickly share them, as well as improvements and fixes made to them, while:
 
-* Providing for local customization such as done via `ESC-x customization`
+* Providing for local customization such as done via `M-x customization`
 * Offering quick startup times
 * Not requiring putting Emacs into client/server mode
 * Providing a "gentle", incremental path for improving my Emacs setup
@@ -24,14 +24,9 @@ The fourth item arose during research into various recommended Emacs setups, inc
 
 ## Put init.el Under Source Control (git)
 
-`init.el` starts off by defining two variables denoting where system-specific, non-source-control and source-control, files will live, and ensuring those directories exist (though no attempt is made to actually register the latter with the source-control system in use):
+`init.el` starts off by defining two variables denoting where system-specific, non-source-control and source-control, files will live, and ensuring those directories exist (though no attempt is made to actually register the latter with the source-control system in use). The second of these variables is defined thus:
 
 ```
-(defvar system-specific-scratch-dir
- (concat "~/.emacs.d/systems/" (downcase (system-name)))
- "System-specific scratch, cache, and other temporary files are stored here.")
-(make-directory system-specific-scratch-dir t)
-
 ;; Put customizations in per-hostname files.
 (defvar system-specific-init-dir
  (concat "~/github/UnixHome/.emacs.d/systems/" (downcase (system-name)))
@@ -57,7 +52,7 @@ Finally, the last thing `init.el` does is load local customizations, if any:
 
 Again, it's entirely up to the user to use `git commit`, `git add`, `git push`, or whatever is appropriate to push local changes to `${UNIXHOME}/.emacs.d/` up to the git server(s) -- and `git pull` them back down on other machines. Having `init.el` take care of this seemed beyond its scope, though I'm not sure what would be the best approach to automating this (cron jobs?).
 
-There's currently no facility for loading other source-controlled, "fixed", file(s) on a per-system basis. I'll add one later if I want per-system customization outside the `ESC-x customize` framework and file.
+There's currently no facility for loading other source-controlled, "fixed", file(s) on a per-system basis. I'll add one later if I want per-system customization outside the `M-x customize` framework and file.
 
 ## Avoid Refreshing Packages
 
@@ -74,6 +69,15 @@ So the approach I took herein was to refresh packages only the first time Emacs 
 I implemented this using a "package-refresh stamp" file that contains the date (in `YYYY-MM-DD` format) on the first line, then the stringized form of the contents of `package-archives`, written whenever `init.el` refreshes the packages, but first checked whether it already contains what would be written (indicating that a previous Emacs instance likely refreshed the same set of packages).
 
 (This approach fails to re-try package refreshes when one or more of them experiences an error. So, a temporary connection problem would mean that particular repository is not locally updated until at least the next day.)
+
+As mentioned above, a variable is defined (near the top of `init.el`) that specifies where per-system scratch, cache, and other temporary files belong:
+
+```
+(defvar system-specific-scratch-dir
+ (concat "~/.emacs.d/systems/" (downcase (system-name)))
+ "System-specific scratch, cache, and other temporary files are stored here.")
+(make-directory system-specific-scratch-dir t)
+```
 
 The implementation starts off setting the contents of the "stamp" itself, based on the value of the `package-archives` var at that point:
 
@@ -93,9 +97,7 @@ Then, the file in which the stamp is maintained is defined:
   "Name of file in which package stamp is written -- local to each machine.")
 ```
 
-(Note the use of `system-specific-scratch-dir`, defined earlier in the section on putting `init.el` under source control.)
-
-Two helper functions, which really should just be in Emacs anyway, follow:
+Two helper functions, which IMO really should just be in Emacs anyway (as it's rather hard to discover this functionality using `M-x apropos`), follow:
 
 ```
 (defun read-file-contents (f)
